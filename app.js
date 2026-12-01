@@ -17,6 +17,7 @@ class MovaVacuumApp extends Homey.App {
     this._registerRoomFlowCard('vacuum_room', 'vacuum');
     this._registerRoomFlowCard('mop_room', 'mop');
     this._registerRoomFlowCard('vacmop_room', 'vac_mop');
+    this._registerShortcutFlowCard();
     this.homey.flow.getActionCard('start_mop').registerRunListener(async (args) => {
       await args.device.startMop(args.mode || 'mop');
     });
@@ -65,6 +66,23 @@ class MovaVacuumApp extends Homey.App {
     const card = this.homey.flow.getActionCard(cardId);
     card.registerRunListener(async (args) => {
       await args.device.startRooms(kind, args.rooms);
+    });
+  }
+
+  _registerShortcutFlowCard() {
+    const card = this.homey.flow.getActionCard('run_shortcut');
+    card.registerArgumentAutocompleteListener('shortcut', async (query, args) => {
+      if (!args.device || typeof args.device.listShortcuts !== 'function') {
+        return [];
+      }
+      const shortcuts = await args.device.listShortcuts();
+      const needle = String(query || '').trim().toLowerCase();
+      return shortcuts
+        .filter((item) => !needle || item.name.toLowerCase().includes(needle))
+        .map((item) => ({ name: item.name, id: item.id }));
+    });
+    card.registerRunListener(async (args) => {
+      await args.device.startShortcut(args.shortcut);
     });
   }
 
