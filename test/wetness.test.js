@@ -188,6 +188,80 @@ async function run() {
     assert.deepStrictEqual(writes[0], { siid: 4, piid: 5, value: 1 });
   });
 
+  await test('later missing 28-1 does not forget a confirmed wetness device', async () => {
+    const client = makeClient();
+    const writes = [];
+    let probe = 'good-27';
+    client.sendCommand = async (_did, method, params) => {
+      if (method === 'get_properties' && isWetnessRead(params)) {
+        if (probe === 'missing') {
+          return [{ siid: 28, piid: 1, code: -1 }];
+        }
+        return [{ siid: 28, piid: 1, code: 0, value: probe === 'good-16' ? 16 : 27 }];
+      }
+      if (method === 'get_properties') {
+        return statusBatch({ '4-5': WATER_LEVEL.medium });
+      }
+      if (method === 'set_properties') {
+        writes.push(params[0]);
+        return [{ code: 0 }];
+      }
+      throw new Error(`unexpected ${method}`);
+    };
+
+    const first = await client.getProperties('wet-keep');
+    assert.strictEqual(first.wetnessLevel, 27);
+    assert.strictEqual(mapDeviceStatusToHomey(first).waterLevel, 'high');
+
+    probe = 'missing';
+    const missing = await client.getProperties('wet-keep');
+    assert.strictEqual(missing.wetnessLevel, 27);
+    assert.strictEqual(missing.waterFlow, 2);
+    assert.strictEqual(mapDeviceStatusToHomey(missing).waterLevel, 'high');
+
+    probe = 'good-16';
+    const again = await client.getProperties('wet-keep');
+    assert.strictEqual(again.wetnessLevel, 16);
+    assert.strictEqual(mapDeviceStatusToHomey(again).waterLevel, 'medium');
+
+    await client.setWaterLevel('wet-keep', 'high');
+    assert.deepStrictEqual(writes[0], { siid: 28, piid: 1, value: 27 });
+  });
+
+  await test('thrown probe after confirmed wetness keeps last wetness for the picker', async () => {
+    const client = makeClient();
+    const writes = [];
+    let probeThrows = false;
+    client.sendCommand = async (_did, method, params) => {
+      if (method === 'get_properties' && isWetnessRead(params)) {
+        if (probeThrows) {
+          throw new Error('MOVAhome command get_properties failed: code=80001');
+        }
+        return [{ siid: 28, piid: 1, code: 0, value: 27 }];
+      }
+      if (method === 'get_properties') {
+        return statusBatch({ '4-5': WATER_LEVEL.medium });
+      }
+      if (method === 'set_properties') {
+        writes.push(params[0]);
+        return [{ code: 0 }];
+      }
+      throw new Error(`unexpected ${method}`);
+    };
+
+    const first = await client.getProperties('wet-throw');
+    assert.strictEqual(mapDeviceStatusToHomey(first).waterLevel, 'high');
+
+    probeThrows = true;
+    const afterThrow = await client.getProperties('wet-throw');
+    assert.strictEqual(afterThrow.wetnessLevel, 27);
+    assert.strictEqual(afterThrow.waterFlow, 2);
+    assert.strictEqual(mapDeviceStatusToHomey(afterThrow).waterLevel, 'high');
+
+    await client.setWaterLevel('wet-throw', 'low');
+    assert.deepStrictEqual(writes[0], { siid: 28, piid: 1, value: 5 });
+  });
+
   await test('room-clean still sends water 1/2/3', async () => {
     const client = makeClient();
     const actions = [];
