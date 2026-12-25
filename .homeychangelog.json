@@ -1,4 +1,8 @@
 {
+  "1.1.4": {
+    "en": "Water level on robots that report mop wetness now follows that setting, so the Homey picker stays on the level you chose. Added Cleaning finished and a condition for a cleaning job in progress.",
+    "nl": "Waterstand op robots die dweilnatheid melden volgt nu die instelling, zodat de Homey-kiezer op het gekozen niveau blijft. Schoonmaakbeurt voltooid en een voorwaarde voor een lopende schoonmaakbeurt toegevoegd."
+  },
   "1.1.0": {
     "en": "Added support for older MOVA vacuums that run under the Dreame driver. Add them as MOVA Vacuum (Dreame model).",
     "nl": "Ondersteuning toegevoegd voor oudere MOVA-stofzuigers die onder de Dreame-driver draaien. Voeg ze toe als MOVA Stofzuiger (Dreame-model)."
