@@ -54,6 +54,10 @@ class MovaVacuumApp extends Homey.App {
     this.homey.flow.getConditionCard('operational_status_is').registerRunListener(async (args) => {
       return args.device.getCapabilityValue('mova_operational_status') === args.status;
     });
+    this.homey.flow.getConditionCard('cleaning_job_in_progress').registerRunListener(async (args) => {
+      return Boolean(args.device && typeof args.device.isCleaningJobInProgress === 'function'
+        && args.device.isCleaningJobInProgress());
+    });
     this.homey.flow.getDeviceTriggerCard('operational_status_changed').registerRunListener(async (args, state) => {
       if (!args.status || args.status === 'any') {
         return true;

@@ -1,0 +1,14 @@
+{
+  "title": { "en": "A cleaning job is in progress", "nl": "Er loopt een schoonmaakbeurt" },
+  "hint": {
+    "en": "True from the start of a cleaning job until it finishes or is cancelled. Pause, mid-job recharge, and mop wash still count as in progress. Homey Status is not used, because that becomes Docked or Charging at the station during a job.",
+    "nl": "Waar vanaf het begin van een schoonmaakbeurt tot die klaar of geannuleerd is. Pauze, tussentijds laden en dweil wassen tellen nog als bezig. Homey-status wordt niet gebruikt, omdat die tijdens een beurt Aan het station of Aan het laden wordt."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=vacuum|dreame-vacuum"
+    }
+  ]
+}

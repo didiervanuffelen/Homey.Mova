@@ -8,5 +8,4 @@ env.json
 .idea/
 .vscode/
 AGENTS.md
-test/
 scripts/

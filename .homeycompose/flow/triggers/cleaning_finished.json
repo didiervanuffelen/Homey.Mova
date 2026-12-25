@@ -1,0 +1,14 @@
+{
+  "title": { "en": "Cleaning finished", "nl": "Schoonmaakbeurt voltooid" },
+  "hint": {
+    "en": "Fires once when a cleaning job has actually finished and the robot is back at the dock or charging. It does not fire when the job is stopped, and it does not fire again while the robot later dries or charges.",
+    "nl": "Gaat één keer af wanneer een schoonmaakbeurt echt klaar is en de robot terug aan het station of aan het laden is. De kaart gaat niet af als de beurt is gestopt, en ook niet opnieuw terwijl de robot later droogt of laadt."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=vacuum|dreame-vacuum"
+    }
+  ]
+}
