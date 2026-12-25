@@ -233,6 +233,52 @@ test('fast mapping and station work do not start a cleaning session', () => {
   assert.strictEqual(finishes(station.events), 0);
 });
 
+test('a new job after Homey cancel can start before a task-0 poll', () => {
+  let session = emptyCleaningSession();
+  session = advanceCleaningSession(session, snap({
+    taskStatus: 0, status: 6, state: 6, chargingState: 1,
+  }), { boot: true }).state;
+  let result = advanceCleaningSession(session, snap({ taskStatus: 1, status: 2, state: 1 }));
+  session = result.state;
+  assert.strictEqual(result.inProgress, true);
+
+  session = markCleaningSessionCancelled(session);
+  result = advanceCleaningSession(session, snap({ taskStatus: 6, status: 1, state: 3 }));
+  session = result.state;
+  assert.strictEqual(result.inProgress, false);
+  assert.strictEqual(result.finished, false);
+
+  result = advanceCleaningSession(session, snap({ taskStatus: 1, status: 2, state: 1 }));
+  session = result.state;
+  assert.strictEqual(result.started, true);
+  assert.strictEqual(result.inProgress, true);
+
+  result = advanceCleaningSession(session, snap({
+    taskStatus: 0, status: 6, state: 6, chargingState: 1,
+  }));
+  assert.strictEqual(result.finished, true);
+});
+
+test('MOVA Idle on the floor with task 0 does not fire Cleaning finished', () => {
+  const byState = runTrace([
+    { boot: true, snapshot: snap({ taskStatus: 1, status: 2, state: 2 }) },
+    { snapshot: snap({ taskStatus: 0, status: 1, state: 0, chargingState: 2 }) },
+    { snapshot: snap({ taskStatus: 0, status: 6, state: 6, chargingState: 1 }) },
+  ]);
+  assert.strictEqual(byState.events[1].finished, false);
+  assert.strictEqual(byState.events[1].cancelled, true);
+  assert.strictEqual(finishes(byState.events), 0);
+
+  const byStatus = runTrace([
+    { boot: true, snapshot: snap({ taskStatus: 1, status: 2, state: 1 }) },
+    { snapshot: snap({ taskStatus: 0, status: 0, state: 3, chargingState: 2 }) },
+    { snapshot: snap({ taskStatus: 0, status: 6, state: 6, chargingState: 1 }) },
+  ]);
+  assert.strictEqual(byStatus.events[1].finished, false);
+  assert.strictEqual(byStatus.events[1].cancelled, true);
+  assert.strictEqual(finishes(byStatus.events), 0);
+});
+
 test('missing task status does not start or finish a session', () => {
   const { events } = runTrace([
     { boot: true, snapshot: snap({ taskStatus: undefined, status: 6, chargingState: 1, state: 6 }) },
